@@ -1,5 +1,9 @@
 .DS_Store
 .vscode
+data/**/*.pqt
+data/**/*.parquet
+data/**/*.csv
+data/**/*.xlsx
 .pytest_cache
 *.zip
 

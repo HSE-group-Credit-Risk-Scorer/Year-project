@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from app.schemas.prediction import Prediction, Score
 from app.db.models import PredictionORM
 
+from sqlalchemy import delete, select
+
 
 
 def save_prediction(db: Session, score: Score) -> Prediction:
@@ -21,9 +23,31 @@ def list_predictions(
     db: Session, model_version: str | None, limit: int, offset: int
 ) -> list[Prediction]:
     """Отобрать записи по версии, затем применить сортировку и пагинацию."""
-    raise NotImplementedError("Чтение истории ещё не подключено")
+    statement = select(PredictionORM)
+
+    if model_version is not None:
+        statement = statement.where(
+        PredictionORM.model_version == model_version
+    )
+
+    statement = (
+    statement
+    .order_by(PredictionORM.id.desc())
+    .limit(limit)
+    .offset(offset)
+)
+
+    rows = db.scalars(statement).all()
+    return [Prediction.model_validate(row) for row in rows]
 
 
 def delete_prediction(db: Session, prediction_id: int) -> bool:
     """Удалить одну запись. Вернуть False, если такого ID нет."""
-    raise NotImplementedError("Удаление записи ещё не подключено")
+    prediction = db.get(PredictionORM, prediction_id)
+
+    if prediction is None:
+     return False
+
+    db.delete(prediction)
+    db.commit()
+    return True
