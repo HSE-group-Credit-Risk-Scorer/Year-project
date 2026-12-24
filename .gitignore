@@ -1,2 +1,34 @@
 .DS_Store
 .vscode
+data/**/*.pqt
+data/**/*.parquet
+data/**/*.csv
+data/**/*.xlsx
+.pytest_cache
+*.zip
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+
+# Local data and generated files
+*.joblib
+*.pkl
+*.csv
+*.parquet
+*.sqlite*
+*.db
+*.log
+*.ipynb_checkpoints/
+.venv/
+__pycache__/
+*.py[cod]
