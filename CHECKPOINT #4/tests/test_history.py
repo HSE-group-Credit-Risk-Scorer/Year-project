@@ -12,7 +12,10 @@ def test_delete_prediction(client, loan, monkeypatch):
 
     predicted = client.post("/forward", json=loan)
     assert predicted.status_code == 201
-    prediction_id = predicted.json()["id"]
+    prediction = predicted.json()
+    assert prediction["model_version"] == "logreg-v1"
+    assert prediction["default_probability"] == pytest.approx(0.1239, abs=0.001)
+    prediction_id = prediction["id"]
 
     token_response = client.post(
         "/auth/token",
