@@ -51,3 +51,6 @@ logs/
 
 # Datasets
 **/data
+
+# Data Profile
+data_profile.html
