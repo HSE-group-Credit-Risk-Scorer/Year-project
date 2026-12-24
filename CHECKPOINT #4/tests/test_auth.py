@@ -1,3 +1,9 @@
+from datetime import datetime, timedelta, timezone
+
+import jwt
+import pytest
+
+
 def test_delete_requires_token(client):
     response = client.delete("/history/1")
     assert response.status_code == 401
@@ -34,3 +40,20 @@ def test_token_rejects_wrong_password(client, monkeypatch):
     )
 
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("kind", ["invalid", "expired", "no_exp", "other_user"])
+def test_delete_rejects_invalid_tokens(client, monkeypatch, kind):
+    secret = "test-secret-32-characters-long!!"
+    monkeypatch.setenv("API_USER", "reviewer")
+    monkeypatch.setenv("JWT_SECRET", secret)
+    now = datetime.now(timezone.utc)
+    payload = {"sub": "reviewer", "exp": now + timedelta(minutes=5)}
+    if kind == "expired":
+        payload["exp"] = now - timedelta(minutes=1)
+    elif kind == "no_exp":
+        del payload["exp"]
+    elif kind == "other_user":
+        payload["sub"] = "someone_else"
+    token = "not-a-token" if kind == "invalid" else jwt.encode(payload, secret, algorithm="HS256")
+    assert client.delete("/history/1", headers={"Authorization": f"Bearer {token}"}).status_code == 401

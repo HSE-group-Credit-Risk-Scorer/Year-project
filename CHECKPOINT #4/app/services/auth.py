@@ -56,11 +56,12 @@ def verify_token(token: str) -> str:
         )
 
     try:
-        payload = jwt.decode(token, secret, algorithms=["HS256"])
+        payload = jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["sub", "exp"]})
         subject = payload.get("sub")
 
-        if not isinstance(subject, str) or not subject:
-            raise jwt.InvalidTokenError("JWT не содержит subject")
+        username = environ.get("API_USER", "reviewer")
+        if not isinstance(subject, str) or subject != username:
+            raise jwt.InvalidTokenError("Неизвестный пользователь")
     except jwt.PyJWTError:
         raise HTTPException(
             status_code=401,

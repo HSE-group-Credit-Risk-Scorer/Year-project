@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 Flag = Literal[0, 1]
@@ -85,3 +85,9 @@ class Loan(BaseModel):
     total_il_high_credit_limit: Amount | None
     disbursement_method: str
     credit_history_months: Count
+
+    @model_validator(mode="after")
+    def check_fico_range(self):
+        if self.fico_range_low > self.fico_range_high:
+            raise ValueError("Нижняя граница FICO не может быть выше верхней")
+        return self
